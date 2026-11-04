@@ -296,12 +296,12 @@
                         });
 
                         // Footer keseimbangan: JUMLAH AKTIVA vs JUMLAH PASIVA.
-                        $tbody.append('<tr class="font-weight-bold">' +
-                            '<td class="text-right" data-label="Keterangan">JUMLAH AKTIVA</td>' +
-                            '<td class="text-right" data-label="Jumlah">' + response.tAktiva + '</td></tr>');
-                        $tbody.append('<tr class="font-weight-bold">' +
-                            '<td class="text-right" data-label="Keterangan">JUMLAH PASIVA</td>' +
-                            '<td class="text-right" data-label="Jumlah">' + response.tPasiva + '</td></tr>');
+                        // $tbody.append('<tr class="font-weight-bold">' +
+                        //     '<td class="text-right" data-label="Keterangan">JUMLAH AKTIVA</td>' +
+                        //     '<td class="text-right" data-label="Jumlah">' + response.tAktiva + '</td></tr>');
+                        // $tbody.append('<tr class="font-weight-bold">' +
+                        //     '<td class="text-right" data-label="Keterangan">JUMLAH PASIVA</td>' +
+                        //     '<td class="text-right" data-label="Jumlah">' + response.tPasiva + '</td></tr>');
                         $tbody.append('<tr class="font-weight-bold ' +
                             (response.seimbang ? 'text-success' : 'text-danger') + '">' +
                             '<td class="text-right" data-label="Keterangan">SELISIH</td>' +
