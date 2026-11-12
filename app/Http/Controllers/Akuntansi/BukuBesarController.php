@@ -129,12 +129,20 @@ class BukuBesarController extends BaseController
 
     public function loadData(Request $request): JsonResponse
     {
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
         $cetak = new CetakBukuBesarController();
         return $cetak->load($request);
     }
 
     public function pdf(Request $request)
     {
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
         $cetak = new CetakBukuBesarController();
         return $cetak->pdf($request);
     }
@@ -146,7 +154,31 @@ class BukuBesarController extends BaseController
      */
     public function excel(Request $request)
     {
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
         $cetak = new CetakBukuBesarController();
         return $cetak->excel($request);
+    }
+
+    private function validateReportPeriod(Request $request): ?JsonResponse
+    {
+        $jAkun = $request->input('jAkun');
+        if ($jAkun !== null && $jAkun !== '' && (!is_string($jAkun) || strlen($jAkun) > 20)) {
+            return response()->json(['message' => 'Kode objek tidak valid.'], 422);
+        }
+
+        try {
+            [$tglAwal, $tglAkhir] = $this->validasiTanggalLaporan(
+                $request->input('jTglAwal'),
+                $request->input('jTglAkhir')
+            );
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $request->merge(['jTglAwal' => $tglAwal, 'jTglAkhir' => $tglAkhir]);
+        return null;
     }
 }

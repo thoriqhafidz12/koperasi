@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Akuntansi\BukuBesarController;
+use App\Http\Controllers\Akuntansi\DashboardLaporanKeuanganController;
 use App\Http\Controllers\Akuntansi\Import\ImportJurnalController;
 use App\Http\Controllers\Akuntansi\JurnalController;
 use App\Http\Controllers\Akuntansi\LabaRugiController;
@@ -66,7 +67,9 @@ Route::middleware(['auth', 'checkRole'])->group(function () {
     //         'totalMenus' => Menu::count(),
     //     ]);
     // })->name('dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    
+    // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardLaporanKeuanganController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // API FOR COMBO
@@ -127,6 +130,8 @@ Route::middleware(['auth', 'checkRole'])->group(function () {
     Route::resource('pembayaran-pinjaman', PembayaranPinjamanController::class);
 
     // AKUTANSI
+    Route::get('/dashboard', [DashboardLaporanKeuanganController::class, 'index'])->name('dashboard');
+
     Route::get('rpt-jurnal', [JurnalController::class, 'index'])->name('rpt-jurnal.index');
     Route::get('rpt-jurnal/load', [JurnalController::class, 'loadData'])->name('rpt-jurnal.load');
     Route::get('rpt-jurnal/pdf', [JurnalController::class, 'pdf'])->name('rpt-jurnal.pdf');

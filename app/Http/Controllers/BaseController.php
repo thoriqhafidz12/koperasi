@@ -984,11 +984,17 @@ abstract class BaseController extends Controller
      * Validasi filter tanggal laporan: format Y-m-d dan tglAwal <= tglAkhir.
      * Nilai kosong diisi default awal/akhir bulan berjalan.
      *
-     * @throws \InvalidArgumentException bila format/urutan tanggal tidak valid.
+     * @throws \InvalidArgumentException bila tipe, format, atau urutan tanggal tidak valid.
      * @return array{0: string, 1: string} [tglAwal, tglAkhir]
      */
-    protected function validasiTanggalLaporan(?string $tglAwal, ?string $tglAkhir): array
+    protected function validasiTanggalLaporan(mixed $tglAwal, mixed $tglAkhir): array
     {
+        foreach (['Tanggal Awal' => $tglAwal, 'Tanggal Akhir' => $tglAkhir] as $label => $tgl) {
+            if ($tgl !== null && !is_string($tgl)) {
+                throw new \InvalidArgumentException("$label tidak valid (gunakan format YYYY-MM-DD).");
+            }
+        }
+
         $tglAwal = $tglAwal ?: date('Y-m-01');
         $tglAkhir = $tglAkhir ?: date('Y-m-t');
 

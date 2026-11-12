@@ -150,8 +150,12 @@ class JurnalController extends BaseController
 
     public function loadData(Request $request): JsonResponse
     {
-        $tglAwal = $request->jTglAwal;
-        $tglAkhir = $request->jTglAkhir;
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
+        $tglAwal = $request->input('jTglAwal');
+        $tglAkhir = $request->input('jTglAkhir');
 
         $query = $this->model::where('jTgl', '>=', $tglAwal)
             ->where('jTgl', '<=', $tglAkhir)
@@ -235,6 +239,10 @@ class JurnalController extends BaseController
 
     public function pdf(Request $request)
     {
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
         $cetak = new CetakJurnalController();
         return $cetak->index($request);
     }
@@ -246,10 +254,12 @@ class JurnalController extends BaseController
      */
     public function excel(Request $request)
     {
-        // Parameter filter dikirim dari view (jurnal.blade.php) via query string.
-        // Kosong → fallback ke periode bulan berjalan.
-        $tglAwal = $request->jTglAwal ?: date('Y-m-01');
-        $tglAkhir = $request->jTglAkhir ?: date('Y-m-t');
+        if ($validationResponse = $this->validateReportPeriod($request)) {
+            return $validationResponse;
+        }
+
+        $tglAwal = $request->input('jTglAwal');
+        $tglAkhir = $request->input('jTglAkhir');
 
         $data = Jurnal::select('jNo', 'jTgl', 'jRekDebetKode', 'jRekDebetNama', 'jDebetNilai', 'jRekKreditKode', 'jRekKreditNama', 'jKreditNilai', 'jKeterangan')
             ->where('jTgl', '>=', $tglAwal)
@@ -261,5 +271,20 @@ class JurnalController extends BaseController
         $export = new JurnalExport($data, $this->dateIDkosong($tglAwal), $this->dateIDkosong($tglAkhir));
 
         return Excel::download($export, 'Regsiter-Jurnal.xlsx');
+    }
+
+    private function validateReportPeriod(Request $request): ?JsonResponse
+    {
+        try {
+            [$tglAwal, $tglAkhir] = $this->validasiTanggalLaporan(
+                $request->input('jTglAwal'),
+                $request->input('jTglAkhir')
+            );
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $request->merge(['jTglAwal' => $tglAwal, 'jTglAkhir' => $tglAkhir]);
+        return null;
     }
 }
