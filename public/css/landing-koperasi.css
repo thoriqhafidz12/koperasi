@@ -1,0 +1,517 @@
+/* ==========================================================================
+   Landing Page Koperasi — Scoped Stylesheet
+   Referensi: docs/DESIGN.md & docs/COMPONENTS.md
+   Catatan: seluruh selector di-scope ke body.landing-body / kelas .landing-*,
+   .hero-*, .feature-*, .module-* agar tidak memengaruhi dashboard SB Admin 2.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens
+   -------------------------------------------------------------------------- */
+:root {
+    --kop-primary: #4e73df;
+    --kop-primary-dark: #224abe;
+    --kop-primary-deep: #1b3a96;
+    --kop-primary-hover: #3d62d1;
+    --kop-surface-light: #f8f9fc;
+    --kop-border: #e3e6f0;
+    --kop-input-border: #d1d3e2;
+    --kop-text-dark: #2e3440;
+    --kop-text-muted: #5a5c69;
+    --kop-success: #1cc88a;
+    --kop-info: #36b9cc;
+    --kop-warning: #f6c23e;
+    --kop-nav-solid: rgba(45, 79, 189, 0.98);
+    --kop-nav-scrolled: rgba(45, 79, 189, 0.97);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base (scoped)
+   -------------------------------------------------------------------------- */
+body.landing-body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #fff;
+    color: var(--kop-text-muted);
+    overflow-x: hidden;
+}
+
+body.landing-body .bg-light-surface {
+    background-color: var(--kop-surface-light);
+}
+
+body.landing-body .text-white-80 {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+body.landing-body .text-white-75 {
+    color: rgba(255, 255, 255, 0.76);
+}
+
+body.landing-body .text-success-soft {
+    color: #79f2c0;
+}
+
+body.landing-body .landing-section {
+    padding: 3.5rem 0;
+}
+
+body.landing-body .section-label {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--kop-primary);
+    margin-bottom: 0.5rem;
+}
+
+body.landing-body .section-heading {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--kop-text-dark);
+}
+
+body.landing-body .section-subtitle {
+    max-width: 44rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   3. Sticky Adaptive Navbar (#mainNav)
+   -------------------------------------------------------------------------- */
+.landing-navbar {
+    padding: 1rem 0;
+    background-color: var(--kop-nav-solid);
+    transition: background-color 0.25s ease, padding 0.25s ease, box-shadow 0.25s ease;
+}
+
+.landing-navbar .navbar-brand {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.landing-navbar .brand-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.landing-navbar .nav-link {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.landing-navbar .nav-link:hover,
+.landing-navbar .nav-link:focus {
+    color: #fff;
+}
+
+.landing-navbar .btn-nav-login {
+    border-radius: 0.5rem;
+    font-weight: 700;
+}
+
+.landing-navbar.navbar-scrolled {
+    padding: 0.65rem 0;
+    background-color: var(--kop-nav-scrolled);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0.35rem 1rem rgba(20, 42, 114, 0.18);
+}
+
+@media (min-width: 992px) {
+    .landing-navbar {
+        background-color: transparent;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Hero Section
+   -------------------------------------------------------------------------- */
+.hero-section {
+    position: relative;
+    padding: 6.5rem 0 3.5rem;
+    color: #fff;
+    background-color: #4e73df;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(27, 58, 150, 0.45) 0%, transparent 52%),
+        linear-gradient(155deg, #4e73df 0%, #375bce 58%, #224abe 100%);
+}
+
+.hero-section .hero-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 0.85rem;
+}
+
+.hero-section .hero-title {
+    font-size: clamp(1.95rem, 3.2vw, 2.7rem);
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 1rem;
+}
+
+.hero-section .hero-subtitle {
+    max-width: 36rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 1.75rem;
+}
+
+.hero-highlight-item {
+    display: flex;
+    align-items: flex-start;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-highlight-item:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.hero-highlight-item .hero-highlight-icon {
+    flex: 0 0 auto;
+    width: 2rem;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-top: 0.1rem;
+}
+
+.hero-highlight-item .hero-highlight-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.15rem;
+}
+
+.hero-highlight-item .hero-highlight-text {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin-bottom: 0;
+}
+
+.hero-meta-strip {
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.hero-meta-strip .hero-meta-item {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.hero-meta-strip .hero-meta-item i {
+    margin-right: 0.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Login Card (#login-card)
+   -------------------------------------------------------------------------- */
+.login-card-wrapper {
+    border-radius: 0.85rem;
+    box-shadow: 0 1.25rem 3rem rgba(20, 42, 114, 0.28) !important;
+    color: var(--kop-text-muted);
+}
+
+.login-card-wrapper .login-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 0.75rem;
+    background-color: rgba(78, 115, 223, 0.12);
+    color: var(--kop-primary);
+    font-size: 1.25rem;
+}
+
+.login-card-wrapper .login-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--kop-text-dark);
+}
+
+.login-card-wrapper label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--kop-text-dark);
+}
+
+.login-card-wrapper .input-group-clean .input-group-text,
+.login-card-wrapper .input-group-clean .form-control,
+.login-card-wrapper .input-group-clean .toggle-password {
+    border-color: var(--kop-input-border);
+    height: calc(1.5em + 1rem + 2px);
+}
+
+.login-card-wrapper .input-group-clean .input-group-text {
+    background-color: var(--kop-surface-light);
+    color: #858796;
+    border-radius: 0.5rem 0 0 0.5rem;
+    min-width: 2.75rem;
+    justify-content: center;
+}
+
+.login-card-wrapper .input-group-clean .form-control {
+    color: var(--kop-text-dark);
+    border-left: 0;
+}
+
+.login-card-wrapper .input-group-clean .form-control:last-child {
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.login-card-wrapper .input-group-clean .form-control:focus {
+    box-shadow: none;
+}
+
+.login-card-wrapper .input-group-clean .toggle-password {
+    background-color: #fff;
+    color: #858796;
+    border: 1px solid var(--kop-input-border);
+    border-left: 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.login-card-wrapper .input-group-clean .toggle-password:hover,
+.login-card-wrapper .input-group-clean .toggle-password:focus {
+    color: var(--kop-primary);
+}
+
+.login-card-wrapper .input-group-clean:focus-within {
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.2);
+}
+
+.login-card-wrapper .input-group-clean:focus-within .input-group-text,
+.login-card-wrapper .input-group-clean:focus-within .form-control,
+.login-card-wrapper .input-group-clean:focus-within .toggle-password {
+    border-color: var(--kop-primary);
+}
+
+.login-card-wrapper .input-group-clean .form-control.is-invalid,
+.login-card-wrapper .input-group-clean .form-control.is-invalid ~ .input-group-append .toggle-password {
+    border-color: #e74a3b;
+}
+
+.login-card-wrapper .btn-login-submit {
+    border-radius: 0.5rem;
+    background-color: var(--kop-primary);
+    border-color: var(--kop-primary);
+}
+
+.login-card-wrapper .btn-login-submit:hover,
+.login-card-wrapper .btn-login-submit:focus {
+    background-color: var(--kop-primary-hover);
+    border-color: var(--kop-primary-hover);
+}
+
+.login-card-wrapper .login-footnote {
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   6. Feature Pillar Cards (#fitur-unggulan)
+   -------------------------------------------------------------------------- */
+.feature-card {
+    border-radius: 0.75rem;
+    border: 1px solid var(--kop-border) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.85rem 2rem rgba(58, 59, 69, 0.1) !important;
+    border-color: rgba(78, 115, 223, 0.35) !important;
+}
+
+.feature-card .feature-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--kop-text-dark);
+}
+
+.feature-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 0.65rem;
+    font-size: 1.2rem;
+}
+
+.feature-icon-box.icon-primary {
+    background-color: rgba(78, 115, 223, 0.12);
+    color: #4e73df;
+}
+
+.feature-icon-box.icon-success {
+    background-color: rgba(28, 200, 138, 0.14);
+    color: #169b6b;
+}
+
+.feature-icon-box.icon-info {
+    background-color: rgba(54, 185, 204, 0.14);
+    color: #258391;
+}
+
+.feature-icon-box.icon-warning {
+    background-color: rgba(246, 194, 62, 0.18);
+    color: #b78103;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.45rem;
+}
+
+.feature-list li i {
+    margin-top: 0.2rem;
+    margin-right: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. Module Explorer Tabs (#eksplorasi-modul)
+   -------------------------------------------------------------------------- */
+.module-tabs .nav-link {
+    margin: 0.25rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 0.5rem;
+    background-color: var(--kop-surface-light);
+    border: 1px solid var(--kop-border);
+    color: var(--kop-text-muted);
+    font-weight: 700;
+}
+
+.module-tabs .nav-link:hover {
+    color: var(--kop-primary);
+}
+
+.module-tabs .nav-link.active {
+    background-color: var(--kop-primary);
+    border-color: var(--kop-primary);
+    color: #fff;
+    box-shadow: 0 0.35rem 0.9rem rgba(78, 115, 223, 0.28);
+}
+
+.module-tabs .nav-link i {
+    margin-right: 0.4rem;
+}
+
+.module-detail-card {
+    border-radius: 0.85rem;
+    border: 1px solid var(--kop-border) !important;
+}
+
+.module-detail-card .module-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--kop-text-dark);
+}
+
+.module-detail-card .module-points li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+}
+
+.module-detail-card .module-points li i {
+    margin-top: 0.25rem;
+    margin-right: 0.6rem;
+}
+
+.module-detail-card .table thead th {
+    background-color: var(--kop-surface-light);
+    color: var(--kop-text-dark);
+    border-bottom-width: 1px;
+    white-space: nowrap;
+}
+
+.module-detail-card .table td {
+    vertical-align: middle;
+}
+
+.module-detail-card .module-report-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--kop-text-dark);
+}
+
+/* --------------------------------------------------------------------------
+   8. Three-Step Integration Flow (#alur-integrasi)
+   -------------------------------------------------------------------------- */
+.step-card .step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--kop-primary);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 0 0.5rem 1rem rgba(78, 115, 223, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   9. Footer
+   -------------------------------------------------------------------------- */
+.landing-footer {
+    background-color: var(--kop-primary-deep);
+}
+
+.landing-footer .landing-footer-brand {
+    font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   10. Responsive
+   -------------------------------------------------------------------------- */
+@media (min-width: 992px) {
+    body.landing-body .landing-section {
+        padding: 4.75rem 0;
+    }
+
+    .hero-section {
+        padding: 7.5rem 0 4.75rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hero-meta-strip .hero-meta-item {
+        display: flex;
+    }
+
+    .module-tabs .nav-link {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.88rem;
+    }
+}

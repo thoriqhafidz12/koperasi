@@ -51,8 +51,10 @@ Route::get('/getSession', [LoginController::class, 'checkSession'])->name('sessi
 
 // Guest routes (only accessible when NOT logged in)
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    // Landing page sekaligus form login (lihat docs/ARCHITECTURE.md)
+    Route::get('/', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::get('/login', fn () => redirect()->route('login'))->name('login.form');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
 });
 
 // Authenticated routes (only accessible when logged in)
@@ -171,9 +173,3 @@ Route::middleware(['auth', 'checkRole'])->group(function () {
 
 });
 
-// Redirect root to login or dashboard
-Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});

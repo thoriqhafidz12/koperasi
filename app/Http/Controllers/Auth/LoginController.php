@@ -3,71 +3,77 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LoginController extends Controller
 {
     /**
-     * Show the login form.
+     * Maksimum percobaan login gagal per kombinasi email + IP dalam 1 menit.
+     */
+    private const MAX_ATTEMPTS = 5;
+
+    /**
+     * Tampilkan landing page sekaligus form login.
      */
     public function showLoginForm(): View
     {
-        return view('login');
+        return view('landing');
     }
 
     /**
-     * Handle login attempt.
+     * Proses percobaan login.
      */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        if (config('services.recaptcha.enabled')) {
+        $throttleKey = $this->throttleKey($request);
 
-            $res = Http::asForm()->post(
-                'https://www.google.com/recaptcha/api/siteverify',
-                [
-                    'secret' => config('services.recaptcha.secret_key'),
-                    'response' => $request->recaptcha_token,
-                    'remoteip' => $request->ip(),
-                ]
-            );
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
 
-            $result = $res->json();
-
-            if (
-                !($result['success'] ?? false) ||
-                ($result['action'] ?? '') !== 'login' ||
-                ($result['score'] ?? 0) < 0.5
-            ) {
-                return back()->withErrors([
-                    'email' => 'Verifikasi keamanan gagal.',
-                ]);
-            }
+            throw ValidationException::withMessages([
+                'email' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
+            ]);
         }
 
-        $remember = $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('dashboard'));
+        if (config('services.recaptcha.enabled') && ! $this->passesRecaptcha($request)) {
+            return back()
+                ->withErrors(['email' => 'Verifikasi keamanan gagal. Silakan coba lagi.'])
+                ->onlyInput('email');
         }
 
-        return back()
-            ->withErrors(['email' => 'Email atau password salah.'])
-            ->onlyInput('email');
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($throttleKey, 60);
+
+            return back()
+                ->withErrors(['email' => 'Email atau kata sandi tidak sesuai dengan data kami.'])
+                ->onlyInput('email');
+        }
+
+        RateLimiter::clear($throttleKey);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
     }
 
     /**
-     * Handle logout.
+     * Proses logout.
      */
     public function logout(Request $request): RedirectResponse
     {
@@ -76,17 +82,41 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('status', 'Anda telah keluar dari sistem dengan aman.');
     }
 
     /**
-     * Check current session status (JSON).
+     * Cek status sesi saat ini (JSON).
      */
-    public function checkSession(Request $request): \Illuminate\Http\JsonResponse
+    public function checkSession(Request $request): JsonResponse
     {
         return response()->json([
             'authenticated' => Auth::check(),
             'user' => Auth::user(),
         ]);
+    }
+
+    /**
+     * Kunci rate limiter berdasarkan email + IP.
+     */
+    private function throttleKey(Request $request): string
+    {
+        return Str::transliterate(Str::lower($request->string('email')).'|'.$request->ip());
+    }
+
+    /**
+     * Verifikasi token Google reCAPTCHA v3.
+     */
+    private function passesRecaptcha(Request $request): bool
+    {
+        $result = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => config('services.recaptcha.secret_key'),
+            'response' => $request->input('recaptcha_token'),
+            'remoteip' => $request->ip(),
+        ])->json();
+
+        return ($result['success'] ?? false)
+            && ($result['action'] ?? '') === 'login'
+            && ($result['score'] ?? 0) >= 0.5;
     }
 }
