@@ -1,0 +1,51 @@
+services:
+    app:
+        # Tip: Gunakan image bersama (mis. image: laravel-php83-compressed:latest)
+        # di 4 project agar disk & kernel page cache terbagi (shared layers).
+        image: "${APP_IMAGE:-laravel-php83-compressed:latest}"
+        build:
+            context: docker
+            dockerfile: Dockerfile
+        container_name: "${CONTAINER_NAME:-cms-real}"
+        restart: unless-stopped
+        ports:
+            - "${CONTAINER_PORT:-8000}:8000"
+        environment:
+            - APP_ENV=${APP_ENV:-production}
+            - APP_DEBUG=${APP_DEBUG:-false}
+            - DB_CONNECTION=${DB_CONNECTION:-mysql}
+            - DB_HOST=${DB_HOST:-mariadb}
+            - DB_PORT=${DB_PORT:-3306}
+            - DB_DATABASE=${DB_DATABASE:-cms_real}
+            - DB_USERNAME=${DB_USERNAME:-root}
+            - DB_PASSWORD=${DB_PASSWORD:-root}
+            - PHP_MEMORY_LIMIT=${PHP_MEMORY_LIMIT:-128M}
+            - OPCACHE_MEMORY=${OPCACHE_MEMORY:-64}
+            - OPCACHE_VALIDATE_TIMESTAMPS=${OPCACHE_VALIDATE_TIMESTAMPS:-0}
+            - LARAVEL_AUTO_OPTIMIZE=${LARAVEL_AUTO_OPTIMIZE:-true}
+        volumes:
+            - .:/app
+        working_dir: /app
+        # Hard resource limits untuk VPS 2 vCPU / 4 GB RAM (4 project bersamaan)
+        mem_limit: "${CONTAINER_MEM_LIMIT:-320m}"
+        mem_reservation: "${CONTAINER_MEM_RESERVATION:-64m}"
+        memswap_limit: "${CONTAINER_MEMSWAP_LIMIT:-512m}"
+        cpus: "${CONTAINER_CPUS:-0.50}"
+        pids_limit: ${CONTAINER_PIDS_LIMIT:-64}
+        logging:
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "3"
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/healthz >/dev/null 2>&1 || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+        networks:
+            - optima
+
+networks:
+    optima:
+        external: true
